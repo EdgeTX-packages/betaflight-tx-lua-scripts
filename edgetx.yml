@@ -1,0 +1,39 @@
+package:
+  id: betaflight
+  name: "Betaflight TX Lua Scripts"
+  description: Betaflight flight controller configuration scripts for EdgeTX
+  authors:
+    - name: Betaflight contributors
+  urls:
+    - name: Repository
+      url: "https://github.com/betaflight/betaflight-tx-lua-scripts"
+  license: GPL-3.0-only
+  source_dir: src
+
+libraries:
+  - name: BF
+    path: SCRIPTS/BF
+
+tools:
+  - name: bf
+    path: SCRIPTS/TOOLS/bf.lua
+    depends:
+      - BF
+  - name: bfCms
+    path: SCRIPTS/TOOLS/bfCms.lua
+    depends:
+      - BF
+
+functions:
+  - name: bfbkgd
+    path: SCRIPTS/FUNCTIONS/bfbkgd.lua
+    depends:
+      - BF
+  - name: bfpids
+    path: SCRIPTS/FUNCTIONS/bfpids.lua
+    depends:
+      - BF
+
+sounds:
+  - name: sounds-en
+    path: SOUNDS/en
