@@ -59,6 +59,7 @@ local scripts = {
     "/SCRIPTS/BF/radios.lua",
     "/SCRIPTS/BF/rssi.lua",
     "/SCRIPTS/BF/rtc.lua",
+    "/SCRIPTS/BF/schema.lua",
     "/SCRIPTS/BF/ui/lcd.lua",
     "/SCRIPTS/BF/ui/lvgl.lua",
     "/SCRIPTS/BF/ui_init.lua",
