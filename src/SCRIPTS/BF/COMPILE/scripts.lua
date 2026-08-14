@@ -60,6 +60,7 @@ local scripts = {
     "/SCRIPTS/BF/rssi.lua",
     "/SCRIPTS/BF/rtc.lua",
     "/SCRIPTS/BF/ui/lcd.lua",
+    "/SCRIPTS/BF/ui/lvgl.lua",
     "/SCRIPTS/BF/ui_init.lua",
     "/SCRIPTS/BF/vtx_tables.lua",
     "/SCRIPTS/FUNCTIONS/bfbkgd.lua",
