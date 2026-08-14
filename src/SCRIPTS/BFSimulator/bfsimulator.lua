@@ -16,7 +16,12 @@
 -- edgetx.yml marks SCRIPTS/BFSimulator `dev: true`, so `pkg install` leaves it
 -- off a real radio and the loadScript in bf.lua returns nil there.
 --
--- Loaded and called for its side effects: it returns nothing.
+-- Applied in two passes, because they have to straddle other loads. Calling
+-- this module fakes the telemetry module, which protocols.lua probes for and
+-- asserts on -- a simulated TX16S has none bound, so without this the tool dies
+-- on "Telemetry protocol not supported!" before any of the rest matters. It
+-- returns a second function to call once MSP/common.lua has defined the request
+-- globals, which would otherwise overwrite the mocked ones.
 
 local config = {
     -- 1.46 or above takes the single-request MSP_BUILD_INFO path for feature
@@ -104,37 +109,48 @@ local replies = {
 local pending = nil
 local countdown = 0
 
--- Replaces MSP/common.lua's global of the same name. protocol.mspRead and
--- protocol.mspWrite both funnel through it, so this is the only entry point
--- the mock needs for requests.
-mspSendRequest = function(cmd, _payload)
-    if pending or not cmd then
-        return nil
-    end
-    pending = cmd
-    countdown = config.latency
-    return false
+-- protocols.lua picks a transport by calling each push function and taking the
+-- first that answers. Which one it lands on does not matter here -- only
+-- mspTransport, saveTimeout and saveMaxRetries are read, and the layer that
+-- would use them is replaced below -- but it has to land on one.
+crossfireTelemetryPush = function()
+    return true
 end
 
-mspProcessTxQ = function()
-    return false
-end
-
-mspPollReply = function()
-    if not pending then
-        return nil
-    end
-    if countdown > 0 then
-        countdown = countdown - 1
-        return nil
-    end
-    local cmd = pending
-    pending = nil
-    return cmd, replies[cmd] or settingsPayload(), false
-end
-
--- ui_init.lua gates the whole session on this, and ui.lua draws the
+-- ui_init.lua gates the whole session on this, and the renderer draws the
 -- No Telemetry overlay from it.
 getRSSI = function()
     return 75
+end
+
+--- Second pass. Call after MSP/common.lua, whose function definitions would
+--- otherwise land on top of these.
+return function()
+    -- protocol.mspRead and protocol.mspWrite both funnel through
+    -- mspSendRequest, so it is the only entry point requests need.
+    mspSendRequest = function(cmd, _payload)
+        if pending or not cmd then
+            return nil
+        end
+        pending = cmd
+        countdown = config.latency
+        return false
+    end
+
+    mspProcessTxQ = function()
+        return false
+    end
+
+    mspPollReply = function()
+        if not pending then
+            return nil
+        end
+        if countdown > 0 then
+            countdown = countdown - 1
+            return nil
+        end
+        local cmd = pending
+        pending = nil
+        return cmd, replies[cmd] or settingsPayload(), false
+    end
 end
