@@ -35,16 +35,36 @@ The "Betaflight setup" script lets you configure Betaflight through the MSP prot
 
 <kbd>![Betaflight setup](docs/assets/images/how_to_use.gif)</kbd>
 
+On a colour radio running EdgeTX 2.11.4 or newer the script uses the radio's own
+LVGL widgets — dropdowns, toggles and number editors in a standard EdgeTX page,
+with page navigation in the header. Everything else is the same script: the same
+settings, the same pages, the same protocol. Colour radios on older firmware, and
+every monochrome radio, keep the layout they have always had.
+
+<kbd>![Main menu](screenshots/tool_mainmenu.png)</kbd>
+<kbd>![Settings page](screenshots/tool_page.png)</kbd>
+
 #### Controls
+
+Monochrome radios, and colour radios on EdgeTX older than 2.11.4:
 
 - [+] / [-] / [ROTARY ENCODER] - Used to navigate.
 - [PAGE] - Press to move to the next page. Long press to move to the previous page.
 - [ENTER] - Press to access the selected element. Long press to open the function menu.
 - [EXIT] - Press to go back or exit the script.
 
+Colour radios on EdgeTX 2.11.4 or newer:
+
+- [ROTARY ENCODER] - Move between controls. Press [ENTER] to edit one, and again to accept.
+- [PAGE] - Move to the next or previous page. The header's arrow buttons do the same.
+- "Menu" - The first row of every page, and the button in the top-left of the header. Both open the function menu.
+- [EXIT] - Go back, or exit the script from the main menu.
+
 #### Saving your changes
 
-Any changes to parameters in the script will not take effect until a save is manually initiated. Change the parameters you want to change, open the function menu by long pressing [ENTER] and select "save page" to send the modified parameters back to the flight controller.
+Any changes to parameters in the script will not take effect until a save is manually initiated. Change the parameters you want to change, open the function menu and select "save page" to send the modified parameters back to the flight controller. The function menu is a long press of [ENTER] on a monochrome radio, and the "Menu" row or header button on a colour one.
+
+<kbd>![Function menu](screenshots/tool_menu.png)</kbd>
 
 #### Setting up VTX tables
 
@@ -100,3 +120,34 @@ Be aware that these versions are intended for testing / feedback only, and may b
 - For `make release`, you also need `git` and `zip` installed
 - Run `make` from the root folder
 - The installation files will be created in the `obj` folder. Copy the files to your transmitter as instructed in the '[Installing](#installing)' section as if you unzipped from a downloaded file.
+
+### Developing
+
+Clone with `--recurse-submodules`; the type stubs `make typecheck` reads are a submodule.
+
+```
+make install-tools   # stylua and lua-language-server, into bin/
+make check           # what CI runs: manifest freshness, formatting, type checking
+make manifest        # after adding or removing a .lua file
+```
+
+Adding, removing or renaming a script under `src/` changes the list `COMPILE/compile.lua`
+walks on the radio, so `make manifest` has to be re-run and the result committed. `make check`
+fails if it is stale.
+
+Two further targets need [edgetx-cli](https://github.com/EdgeTX/edgetx-cli) and its simulator:
+
+```
+make sim-bw       # screenshot the tool on a 128x64 radio, into obj/sim/
+make sim-color    # screenshot the tool on a 480x272 radio, into obj/sim-color/
+make layout-check # diff every page's geometry against bin/layout.golden.csv
+```
+
+`layout-check` builds every page at all eight supported resolutions and every API version the
+sources branch on — 3680 combinations — and compares the coordinates and the resulting draw
+calls against a committed golden. Run it after touching anything a page's layout is computed
+from; `make layout-golden` re-captures it when a move is intended.
+
+`SCRIPTS/BFSimulator` stands in for a flight controller so the simulator gets past "Waiting for
+connection". It is marked `dev: true` in `edgetx.yml`, so it is present when developing and
+absent from anything installed on a radio.

@@ -9,6 +9,12 @@ package:
       url: "https://betaflight.com"
     - name: Repository
       url: "https://github.com/EdgeTX-packages/betaflight-tx-lua-scripts"
+  screenshots:
+    - screenshots/tool_mainmenu.png
+    - screenshots/tool_page.png
+    - screenshots/tool_menu.png
+    - screenshots/tool_mainmenu_bw.png
+    - screenshots/tool_page_bw.png
   keywords:
     - betaflight
     - msp
