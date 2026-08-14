@@ -8,6 +8,15 @@ files:
 clean:
 	@rm -rf obj/*
 
+manifest:
+	@bin/manifest.sh
+
+sync:
+	edgetx-cli dev sync ../edgetx-sdcard
+
+push:
+	edgetx-cli pkg install . --eject
+
 release: clean files
 	@RELEASE_DIR=release; \
 	FILE_NAME="betaflight-tx-lua-scripts_$$(git describe --abbrev=0 --tags).zip"; \
