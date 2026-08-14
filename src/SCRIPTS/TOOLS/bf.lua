@@ -18,4 +18,4 @@ else
     run = assert(loadScript("COMPILE/compile.lua"))()
 end
 
-return { run=run }
+return { run = run }

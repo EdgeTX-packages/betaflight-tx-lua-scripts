@@ -1,22 +1,19 @@
 local template = assert(loadScript(radio.template))()
 
-local uiStatus =
-{
-    init     = 1,
+local uiStatus = {
+    init = 1,
     mainMenu = 2,
-    pages    = 3,
-    confirm  = 4,
+    pages = 3,
+    confirm = 4,
 }
 
-local pageStatus =
-{
+local pageStatus = {
     display = 1,
     editing = 2,
-    saving  = 3,
+    saving = 3,
 }
 
-local uiMsp =
-{
+local uiMsp = {
     reboot = 68,
     eepromWrite = 250,
 }
@@ -92,16 +89,31 @@ local function createPopupMenu()
         popupMenu[#popupMenu + 1] = { t = "reload", f = invalidatePages }
     end
     popupMenu[#popupMenu + 1] = { t = "reboot", f = rebootFc }
-    popupMenu[#popupMenu + 1] = { t = "acc cal", f = function() confirm("CONFIRM/acc_cal.lua") end }
+    popupMenu[#popupMenu + 1] = {
+        t = "acc cal",
+        f = function()
+            confirm("CONFIRM/acc_cal.lua")
+        end,
+    }
     if apiVersion >= 1.42 then
-        popupMenu[#popupMenu + 1] = { t = "vtx tables", f = function() confirm("CONFIRM/vtx_tables.lua") end }
+        popupMenu[#popupMenu + 1] = {
+            t = "vtx tables",
+            f = function()
+                confirm("CONFIRM/vtx_tables.lua")
+            end,
+        }
     end
     if apiVersion >= 1.44 then
-        popupMenu[#popupMenu + 1] = { t = "board info", f = function() confirm("CONFIRM/pwm.lua") end }
+        popupMenu[#popupMenu + 1] = {
+            t = "board info",
+            f = function()
+                confirm("CONFIRM/pwm.lua")
+            end,
+        }
     end
 end
 
-local function processMspReply(cmd,rx_buf,err)
+local function processMspReply(cmd, rx_buf, err)
     if not Page or not rx_buf then
     elseif cmd == Page.write then
         if Page.eepromWrite then
@@ -119,21 +131,25 @@ local function processMspReply(cmd,rx_buf,err)
         Page.labels = { { x = 6, y = radio.yMinLimit, t = "N/A" } }
     elseif cmd == Page.read and #rx_buf > 0 then
         Page.values = rx_buf
-        for i=1,#Page.fields do
+        for i = 1, #Page.fields do
             if #Page.values >= Page.minBytes then
                 local f = Page.fields[i]
                 if f.vals then
                     f.value = 0
-                    for idx=1, #f.vals do
+                    for idx = 1, #f.vals do
                         local raw_val = Page.values[f.vals[idx]] or 0
-                        raw_val = bit32.lshift(raw_val, (idx-1)*8)
+                        raw_val = bit32.lshift(raw_val, (idx - 1) * 8)
                         f.value = bit32.bor(f.value --[[@as integer]], raw_val)
                     end
                     local bits = #f.vals * 8
-                    if f.min and f.min < 0 and bit32.btest(f.value --[[@as integer]], bit32.lshift(1, bits - 1)) then
+                    if
+                        f.min
+                        and f.min < 0
+                        and bit32.btest(f.value --[[@as integer]], bit32.lshift(1, bits - 1))
+                    then
                         f.value = f.value - (2 ^ bits)
                     end
-                    f.value = f.value/(f.scale or 1)
+                    f.value = f.value / (f.scale or 1)
                 end
             end
         end
@@ -147,7 +163,7 @@ local function incMax(val, inc, base)
     return ((val + inc + base - 1) % base) + 1
 end
 
-function clipValue(val,min,max)
+function clipValue(val, min, max)
     if val < min then
         val = min
     elseif val > max then
@@ -183,11 +199,17 @@ end
 
 local function drawScreenTitle(screenTitle)
     if radio.highRes then
-        lcd.drawFilledRectangle(0, 0, LCD_W, template.lineSpacing + template.margin, COLOR_THEME_SECONDARY1 or TITLE_BGCOLOR)
-        lcd.drawText(template.margin,template.margin,screenTitle, COLOR_THEME_PRIMARY2 or MENU_TITLE_COLOR)
+        lcd.drawFilledRectangle(
+            0,
+            0,
+            LCD_W,
+            template.lineSpacing + template.margin,
+            COLOR_THEME_SECONDARY1 or TITLE_BGCOLOR
+        )
+        lcd.drawText(template.margin, template.margin, screenTitle, COLOR_THEME_PRIMARY2 or MENU_TITLE_COLOR)
     else
         lcd.drawFilledRectangle(0, 0, LCD_W, 10, FORCE)
-        lcd.drawText(1,1,screenTitle,INVERS)
+        lcd.drawText(1, 1, screenTitle, INVERS)
     end
 end
 
@@ -203,7 +225,7 @@ local function drawScreen()
     elseif currentFieldY - pageScrollY >= yMaxLim then
         pageScrollY = currentFieldY - yMaxLim
     end
-    for i=1,#Page.labels do
+    for i = 1, #Page.labels do
         local f = Page.labels[i]
         local y = f.y - pageScrollY
         if y >= 0 and y <= LCD_H then
@@ -211,7 +233,7 @@ local function drawScreen()
         end
     end
     local val = "---"
-    for i=1,#Page.fields do
+    for i = 1, #Page.fields do
         local f = Page.fields[i]
         local valueOptions = textOptions
         if i == currentField then
@@ -237,17 +259,17 @@ local function drawScreen()
             lcd.drawText(f.sp or f.x, y, val, valueOptions)
         end
     end
-    drawScreenTitle("Betaflight / "..Page.title)
+    drawScreenTitle("Betaflight / " .. Page.title)
 end
 
 local function incValue(inc)
     local f = Page.fields[currentField]
     local scale = f.scale or 1
     local mult = f.mult or 1
-    f.value = clipValue(f.value + inc*mult/scale, (f.min or 0)/scale, (f.max or 255)/scale)
-    f.value = math.floor(f.value*scale/mult + 0.5)*mult/scale
-    for idx=1, #f.vals do
-        Page.values[f.vals[idx]] = bit32.rshift(math.floor(f.value*scale + 0.5), (idx-1)*8)
+    f.value = clipValue(f.value + inc * mult / scale, (f.min or 0) / scale, (f.max or 255) / scale)
+    f.value = math.floor(f.value * scale / mult + 0.5) * mult / scale
+    for idx = 1, #f.vals do
+        Page.values[f.vals[idx]] = bit32.rshift(math.floor(f.value * scale + 0.5), (idx - 1) * 8)
     end
     if f.upd and Page.values then
         f.upd(Page)
@@ -260,18 +282,18 @@ local function drawPopupMenu()
     local w = radio.MenuBox.w
     local h_line = radio.MenuBox.h_line
     local h_offset = radio.MenuBox.h_offset
-    local h = #popupMenu * h_line + h_offset*2
+    local h = #popupMenu * h_line + h_offset * 2
 
-    lcd.drawFilledRectangle(x,y,w,h,backgroundFill)
-    lcd.drawRectangle(x,y,w-1,h-1,foregroundColor)
-    lcd.drawText(x+h_line/2,y+h_offset,"Menu:",globalTextOptions)
+    lcd.drawFilledRectangle(x, y, w, h, backgroundFill)
+    lcd.drawRectangle(x, y, w - 1, h - 1, foregroundColor)
+    lcd.drawText(x + h_line / 2, y + h_offset, "Menu:", globalTextOptions)
 
-    for i,e in ipairs(popupMenu) do
+    for i, e in ipairs(popupMenu) do
         local textOptions = globalTextOptions
         if popupMenuActive == i then
             textOptions = textOptions + INVERS
         end
-        lcd.drawText(x+radio.MenuBox.x_offset,y+(i-1)*h_line+h_offset,e.t,textOptions)
+        lcd.drawText(x + radio.MenuBox.x_offset, y + (i - 1) * h_line + h_offset, e.t, textOptions)
     end
 end
 
@@ -322,7 +344,7 @@ local function run_ui(event)
         local yMinLim = radio.yMinLimit
         local yMaxLim = radio.yMaxLimit
         local lineSpacing = template.lineSpacing
-        local currentFieldY = (currentPage-1)*lineSpacing + yMinLim
+        local currentFieldY = (currentPage - 1) * lineSpacing + yMinLim
         if currentFieldY <= yMinLim then
             mainMenuScrollY = 0
         elseif currentFieldY - mainMenuScrollY <= yMinLim then
@@ -330,9 +352,9 @@ local function run_ui(event)
         elseif currentFieldY - mainMenuScrollY >= yMaxLim then
             mainMenuScrollY = currentFieldY - yMaxLim
         end
-        for i=1, #PageFiles do
+        for i = 1, #PageFiles do
             local attr = currentPage == i and INVERS or 0
-            local y = (i-1)*lineSpacing + yMinLim - mainMenuScrollY
+            local y = (i - 1) * lineSpacing + yMinLim - mainMenuScrollY
             if y >= 0 and y <= LCD_H then
                 lcd.drawText(6, y, PageFiles[i].title, attr)
             end
@@ -388,7 +410,7 @@ local function run_ui(event)
         end
         if not Page then
             local function selectPage(page)
-                Page = assert(loadScript("PAGES/"..page))()
+                Page = assert(loadScript("PAGES/" .. page))()
                 collectgarbage()
             end
 
@@ -415,9 +437,14 @@ local function run_ui(event)
             if saveRetries > 0 then
                 saveMsg = "Retrying"
             end
-            lcd.drawFilledRectangle(radio.SaveBox.x,radio.SaveBox.y,radio.SaveBox.w,radio.SaveBox.h,backgroundFill)
-            lcd.drawRectangle(radio.SaveBox.x,radio.SaveBox.y,radio.SaveBox.w,radio.SaveBox.h,SOLID)
-            lcd.drawText(radio.SaveBox.x+radio.SaveBox.x_offset,radio.SaveBox.y+radio.SaveBox.h_offset,saveMsg,DBLSIZE + globalTextOptions)
+            lcd.drawFilledRectangle(radio.SaveBox.x, radio.SaveBox.y, radio.SaveBox.w, radio.SaveBox.h, backgroundFill)
+            lcd.drawRectangle(radio.SaveBox.x, radio.SaveBox.y, radio.SaveBox.w, radio.SaveBox.h, SOLID)
+            lcd.drawText(
+                radio.SaveBox.x + radio.SaveBox.x_offset,
+                radio.SaveBox.y + radio.SaveBox.h_offset,
+                saveMsg,
+                DBLSIZE + globalTextOptions
+            )
         end
     elseif uiState == uiStatus.confirm then
         lcd.clear()
@@ -433,7 +460,7 @@ local function run_ui(event)
         end
     end
     if getRSSI() == 0 then
-        lcd.drawText(radio.NoTelem[1],radio.NoTelem[2],radio.NoTelem[3],radio.NoTelem[4])
+        lcd.drawText(radio.NoTelem[1], radio.NoTelem[2], radio.NoTelem[3], radio.NoTelem[4])
     end
     mspProcessTxQ()
     processMspReply(mspPollReply())
