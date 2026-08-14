@@ -20,6 +20,10 @@ libraries:
   - name: BF
     path: SCRIPTS/BF
 
+  - name: BFSimulator
+    path: SCRIPTS/BFSimulator
+    dev: true
+
 tools:
   - name: bf
     path: SCRIPTS/TOOLS/bf.lua

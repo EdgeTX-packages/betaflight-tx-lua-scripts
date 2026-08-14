@@ -20,12 +20,17 @@ cd "$(dirname "$0")/.."
 
 MANIFEST=src/SCRIPTS/BF/COMPILE/scripts.lua
 
+# Anything edgetx.yml marks `dev: true` is not installed on a radio, so
+# compile.lua's assert(loadScript(script, 'c')) would kill the tool on its
+# first frame if the manifest listed it.
+DEV_ONLY='src/SCRIPTS/BFSimulator/*'
+
 generate() {
     echo 'local scripts = {'
     # Sorted, so the committed file is reproducible -- find alone yields
     # directory order, which differs between machines and filesystems.
     # The manifest never lists itself; compile.lua has no reason to compile it.
-    find src -name '*.lua' -type f ! -path "$MANIFEST" -print |
+    find src -name '*.lua' -type f ! -path "$MANIFEST" ! -path "$DEV_ONLY" -print |
         LC_ALL=C sort |
         sed 's|^src|    "|; s|$|",|'
     echo '}'
