@@ -1,12 +1,18 @@
 package:
-  id: betaflight
+  id: github.com/EdgeTX-packages/betaflight-tx-lua-scripts
   name: "Betaflight TX Lua Scripts"
   description: Betaflight flight controller configuration scripts for EdgeTX
   authors:
     - name: Betaflight contributors
   urls:
+    - name: Homepage
+      url: "https://betaflight.com"
     - name: Repository
-      url: "https://github.com/betaflight/betaflight-tx-lua-scripts"
+      url: "https://github.com/EdgeTX-packages/betaflight-tx-lua-scripts"
+  keywords:
+    - betaflight
+    - msp
+    - flight-controller
   license: GPL-3.0-only
   source_dir: src
 
