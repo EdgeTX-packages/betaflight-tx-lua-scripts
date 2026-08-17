@@ -12,9 +12,10 @@ package:
   screenshots:
     - screenshots/tool_mainmenu.png
     - screenshots/tool_page.png
-    - screenshots/tool_menu.png
+    - screenshots/tool_actions.png
     - screenshots/tool_mainmenu_bw.png
     - screenshots/tool_page_bw.png
+    - screenshots/tool_menu_bw.png
   keywords:
     - betaflight
     - msp

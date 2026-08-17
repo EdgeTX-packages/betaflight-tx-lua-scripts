@@ -8,9 +8,10 @@
 -- different screens on purpose; the shots are named for what is being done,
 -- not for which page happens to be under it.
 --
--- Everything here is rotary plus ENTER, no touch: the point is to prove a
--- colour radio is fully drivable without the screen, since the header's menu
--- button is touch-only and "save page" lives behind it.
+-- Everything here is rotary plus ENTER, no touch. That is the point: every
+-- button in the header is compiled under HARDWARE_TOUCH, so if the tool is not
+-- fully drivable from the rotary it is not drivable at all on a radio whose
+-- screen is not being poked.
 --
 -- TX16S has no arrow keys, and unlike gx12 a rotary step is worth 1. Getting
 -- into the tool is SYS -> four tiles right to Tools -> ENTER -> ENTER on
@@ -44,42 +45,53 @@ key.press(KEY.ENTER)
 wait(6)
 screenshot(SHOT .. "01-mainmenu.png")
 
--- The main menu opens with "Menu" focused; one step down is the first page.
-rotary(1)
+-- The flight-controller actions are at the far end of the page list. Rotary
+-- left from the first entry wraps to the last, which beats fifteen steps down.
+rotary(-1)
+wait(1)
+screenshot(SHOT .. "02-mainmenu-actions.png")
+
+-- Two back from "Download Board Info" is "Calibrate Accelerometer" -- the one
+-- action whose confirmation can be cancelled without writing to the SD card.
+rotary(-1)
+wait(0.3)
+rotary(-1)
 wait(0.5)
 key.press(KEY.ENTER)
-wait(3)
-screenshot(SHOT .. "02-page.png")
-
--- A freshly built page focuses its "Menu" row, so ENTER opens the menu without
--- touching the screen.
-key.press(KEY.ENTER)
-wait(1.5)
-screenshot(SHOT .. "03-menu.png")
+wait(2)
+screenshot(SHOT .. "03-confirm.png")
 
 key.press(KEY.EXIT)
-wait(1.5)
-screenshot(SHOT .. "04-menu-back.png")
+wait(2)
+
+-- Back on a freshly built main menu, focus is on the first page.
+key.press(KEY.ENTER)
+wait(3)
+screenshot(SHOT .. "04-page.png")
+
+-- Past both settings and onto "Save page", the last row of every page.
+rotary(1)
+wait(0.3)
+rotary(1)
+wait(0.5)
+screenshot(SHOT .. "05-save-focus.png")
+
+key.press(KEY.ENTER)
+wait(3)
+screenshot(SHOT .. "06-saved.png")
 
 key.press(KEY.PAGEDN)
 wait(3)
-screenshot(SHOT .. "05-nextpage.png")
-
--- Past the Menu row and onto the first setting.
-rotary(1)
-wait(0.3)
-rotary(1)
-wait(0.3)
-screenshot(SHOT .. "06-focus.png")
+screenshot(SHOT .. "07-nextpage.png")
 
 key.press(KEY.ENTER)
 wait(1)
-screenshot(SHOT .. "07-edit.png")
+screenshot(SHOT .. "08-edit.png")
 
 key.press(KEY.EXIT)
 wait(1)
 key.press(KEY.EXIT)
 wait(2)
-screenshot(SHOT .. "08-back.png")
+screenshot(SHOT .. "09-back.png")
 
 exit(0)
