@@ -90,8 +90,19 @@ screenshot(SHOT .. "08-edit.png")
 
 key.press(KEY.EXIT)
 wait(1)
+
+-- Two pages on from PIDs 1 is Rates: scaled values end to end. The mock serves
+-- Betaflight's power-on defaults, so this screen has to read centre
+-- sensitivity 70, max rate 670, expo 0.00 and throttle mid 0.50 -- a renderer
+-- that floors scaled values shows 0 across the board here.
+key.press(KEY.PAGEDN)
+wait(3)
+key.press(KEY.PAGEDN)
+wait(3)
+screenshot(SHOT .. "09-rates.png")
+
 key.press(KEY.EXIT)
 wait(2)
-screenshot(SHOT .. "09-back.png")
+screenshot(SHOT .. "10-back.png")
 
 exit(0)
