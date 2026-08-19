@@ -69,7 +69,13 @@ key.press(KEY.ENTER)
 wait(3)
 screenshot(SHOT .. "04-page.png")
 
--- Past both settings and onto "Save page", the last row of every page.
+-- A page opens with nothing focused; the rotary ring is one detent for the
+-- header nav arrows, then the rows, then "Save page" -- four detents on a
+-- two-row page.
+rotary(1)
+wait(0.3)
+rotary(1)
+wait(0.3)
 rotary(1)
 wait(0.3)
 rotary(1)
@@ -84,6 +90,9 @@ key.press(KEY.PAGEDN)
 wait(3)
 screenshot(SHOT .. "07-nextpage.png")
 
+-- After a page turn one detent reaches the first editor.
+rotary(1)
+wait(0.5)
 key.press(KEY.ENTER)
 wait(1)
 screenshot(SHOT .. "08-edit.png")
@@ -101,8 +110,24 @@ key.press(KEY.PAGEDN)
 wait(3)
 screenshot(SHOT .. "09-rates.png")
 
+-- Ten detents from a fresh turn is "Rates Type": nine grid editors, then the
+-- choice. Picking BETAFLIGHT (three back from ACTUAL) runs the field's
+-- postEdit, which swaps every rate row's label, range and scale -- the screen
+-- has to come back reading RC Rate 1.00, Super Rate 0.70, Expo 0.00.
+for _ = 1, 10 do
+    rotary(1)
+    wait(0.25)
+end
+key.press(KEY.ENTER)
+wait(1)
+rotary(-3)
+wait(0.5)
+key.press(KEY.ENTER)
+wait(2)
+screenshot(SHOT .. "10-ratestype-bf.png")
+
 key.press(KEY.EXIT)
 wait(2)
-screenshot(SHOT .. "10-back.png")
+screenshot(SHOT .. "11-back.png")
 
 exit(0)
